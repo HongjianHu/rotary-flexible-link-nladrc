@@ -2,10 +2,6 @@
 
 本项目面向Quanser SRV02旋转柔性杆系统，设计并验证了一套二阶非线性自抗扰控制器（NLADRC）。控制器仅使用伺服角反馈，将柔性杆耦合振动、模型不确定性和外部扰动统一视为“总扰动”，通过扩展状态观测器在线估计并补偿。
 
-项目来源于第一届自抗扰控制设计大赛，获**一等奖**。相关研究成果已网络首发：胡宏剑、王晴、辛斌、张佳，《应用NLADRC的旋转柔性杆系统跟踪与抗扰控制设计》，《实验室研究与探索》，2026，[CNKI网络首发页面](https://link.cnki.net/urlid/31.1707.T.20260407.1623.066)。
-
-> 本仓库是公开展示与复现版本：保留核心Simulink模型、真实实验数据、硬件照片和指标脚本，不收录论文PDF、厂商手册、QUARC生成代码及重复归档文件。
-
 <table>
   <tr>
     <td align="center"><strong>Quanser柔性杆实验装置</strong></td>
@@ -42,6 +38,18 @@ flowchart LR
     PLANT --> SENSOR
 ```
 
+### Simulink仿真模型
+
+Simulink模型由NLTD、NLSEF、NLESO、总扰动补偿和旋转柔性杆状态空间模型组成。
+
+<p align="center">
+  <img src="assets/diagrams/offline-simulink-model.svg" alt="旋转柔性杆NLADRC离线Simulink模型" width="1000"/>
+</p>
+
+从左至右，参考角首先经过NLTD生成平滑状态及其微分；NLSEF根据跟踪误差计算虚拟控制量；NLESO估计伺服状态与总扰动，并通过 $z_3/b_0$ 完成在线补偿；右侧状态空间环节输出伺服角 $\theta$ 与柔性杆偏离角 $\alpha$。
+
+### Quanser HIL模型
+
 HIL模型通过QUARC的HIL Read/Write模块读取编码器与应变片信号，并向伺服电机下发控制电压：
 
 ![Quanser HIL Simulink模型](assets/diagrams/hil-simulink-model.png)
@@ -75,41 +83,6 @@ assets/              硬件照片、模型截图和可再生结果图
 docs/                算法说明及文件来源/哈希记录
 ```
 
-## 环境要求
-
-### 离线仿真与数据复现
-
-- MATLAB R2024b（已验证）
-- Simulink
-
-理论模型不包含HIL硬件模块，可在没有Quanser设备的环境中运行。
-
-### HIL硬件实验
-
-- Quanser SRV02 Rotary Flexible Link
-- Quanser功率放大器和数据采集接口
-- MATLAB/Simulink与匹配版本的Quanser QUARC
-
-`models/hardware` 中的模型用于保存真实实验配置。没有设备、许可证和正确接线时请勿运行；在普通MATLAB中加载时出现QUARC模块缺失提示属于预期行为。
-
-## 快速开始
-
-在MATLAB中进入仓库根目录后执行：
-
-```matlab
-addpath("scripts");
-
-% 运行不依赖硬件的Simulink模型
-results = run_offline_simulation();
-
-% 从真实方波实验数据重算指标
-metrics = compute_metrics();
-
-% 重新生成README使用的结果图
-reproduce_figures();
-```
-
-`run_offline_simulation` 返回 `time`、`reference`、`servo_angle`、`deflection_angle` 和 `parameters` 字段；`compute_metrics` 同时列出原始数据重算值与论文报告值。
 
 ## 实验结果
 
@@ -148,20 +121,3 @@ reproduce_figures();
 
 - 阶跃扰动：系统静止时在5 s施加+1 V、10 s施加-1 V扰动。
 - 周期扰动：系统稳定后从5 s起施加2 V、0.5 Hz正弦扰动。
-
-## 指标复现说明
-
-- 调节时间、超调、最大偏移角、偏移角IAE和NLADRC能耗均可由仓库数据重算。
-- 原比赛脚本的伺服角IAE采用幅值误差 $||r|-|\theta||$；脚本同时给出更常见的带符号轨迹误差 $|r-\theta|$。
-- 归档中没有PID方波跟踪控制电压，因此PID的 `ISCI=10.95` 标记为论文报告值，重算列为 `NaN`，不使用推测数据补齐。
-- 文件来源、重命名关系和SHA-256见 [docs/provenance.md](docs/provenance.md)。
-
-## 当前限制
-
-- 当前公开版本验证了R2024b下的离线模型和数据重绘流程；HIL模型必须在具有QUARC许可证和对应硬件的环境中运行。
-- 离线模型用于解释控制算法和理论响应，不等同于完整硬件实时链路。
-- 本仓库不包含论文PDF和Quanser厂商文档，请通过正式出版页面与厂商渠道获取。
-
-## 使用说明
-
-本仓库暂不附加开源许可证，仅用于个人项目展示与学术交流。MATLAB、Simulink、QUARC和Quanser为其各自权利人的商标或产品。
