@@ -1,0 +1,27 @@
+# MATLAB / Simulink caches and generated code
+slprj/
+*.slxc
+*.asv
+*.autosave
+*.m~
+*_grt_rtw/
+*_ert_rtw/
+*_quarc_win64/
+
+# Compiled QUARC / native artifacts
+*.obj
+*.o
+*.mex*
+*.rt-win64
+*.dmr
+*.tlh
+*.tmw
+*.rsp
+*.mk
+
+# Local outputs and editor state
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
