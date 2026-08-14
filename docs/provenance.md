@@ -25,6 +25,8 @@
 
 当前仓库中的规范化离线模型SHA-256为 `6fc86eeb7cbafb2b8b903cbe2d233fadd0d369334f90eefc850b8b21d61b0b28`。
 
+`assets/hardware/quanser-platform-overview.jpg` 的源照片带有 `EXIF Orientation=6`，在README中会被浏览器显示为竖图。公开版本仅按JPEG原始像素排列移除该方向标记并另存为横图，没有裁切、重绘或增删实验内容；仓库文件SHA-256为 `3ec49d70d305b82b39b8a1e407f96975c4b659700afe9d3c18956a05b6cef084`。
+
 ## 实验数据映射
 
 | 仓库目录 | 原始实验场景 |
